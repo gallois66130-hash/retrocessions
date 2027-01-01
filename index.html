@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rétrocessions" />
+  <title>Gestion Rétrocessions</title>
+  <style>
+    :root { --primary: #0f766e; --primary-light: #ccfbf1; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --danger: #ef4444; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header { background: var(--primary); color: white; padding: 18px 16px 14px; position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    .tabs { display: flex; background: white; border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 9; }
+    .tab { flex: 1; text-align: center; padding: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .container { padding: 14px; max-width: 650px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: #f8fafc; margin-bottom: 10px; }
+    textarea { font-family: monospace; font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: var(--primary-light); color: var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
+    .row-grid { display: grid; grid-template-columns: 64px 1fr 1fr 1fr 28px; gap: 5px; align-items: center; margin-bottom: 8px; }
+    .row-grid input { margin-bottom: 0; padding: 8px 6px; font-size: 0.88rem; text-align: right; }
+    .row-grid input:first-child { text-align: left; }
+    .del-btn { background: #fee2e2; color: var(--danger); border-radius: 8px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; }
+    .summary-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 14px; }
+    .summary-line { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.95rem; }
+    .summary-total { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #5eead4; font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .history-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .badge { background: var(--primary-light); color: var(--primary); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Rétrocessions Remplaçants</h1>
+</header>
+
+<div class="tabs">
+  <div id="btn-tab-saisie" class="tab active" onclick="switchTab('saisie')">Nouveau calcul</div>
+  <div id="btn-tab-historique" class="tab" onclick="switchTab('historique')">Archives & Comptable</div>
+</div>
+
+<div id="tab-saisie" class="container">
+  <div class="card">
+    <h2>Import rapide (Copier-Coller)</h2>
+    <textarea id="paste-area" rows="4" placeholder="Collez vos lignes ici, ex:&#10;02/02 462,73 + 79,78&#10;08/02 429,95 + 77,03 + 18,00"></textarea>
+    <button type="button" class="btn-secondary" onclick="parsePastedText()">Extraire les montants</button>
+  </div>
+
+  <div class="card">
+    <h2>Informations du règlement</h2>
+    <div class="grid-3">
+      <div><label>Remplaçant(e)</label><input type="text" id="remplacant" placeholder="Ex: Céline" /></div>
+      <div><label>Date règlement</label><input type="date" id="date-reglement" /></div>
+      <div><label>Taux rétro (%)</label><input type="number" id="taux" value="10" step="0.5" oninput="recalc()" /></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>Détail des journées</span>
+      <button type="button" class="btn-secondary btn-sm" onclick="addRow()">+ Ligne</button>
+    </h2>
+    <div class="row-grid" style="font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:6px; text-align:right;">
+      <span style="text-align:left;">Date</span><span>Soins (€)</span><span>Dépl. (€)</span><span>Dim/Fér (€)</span><span></span>
+    </div>
+    <div id="rows-container"></div>
+  </div>
+
+  <div class="card summary-box">
+    <div class="summary-line"><span>Total Soins :</span><strong id="res-soins">0,00 €</strong></div>
+    <div class="summary-line"><span>Rétrocession retenue (<span id="res-taux">10</span>%) :</span><strong id="res-retro" style="color:#dc2626;">- 0,00 €</strong></div>
+    <div class="summary-line"><span>Reste Soins :</span><strong id="res-reste">0,00 €</strong></div>
+    <div class="summary-line"><span>Frais Déplacement (100%) :</span><strong id="res-depl">+ 0,00 €</strong></div>
+    <div class="summary-line"><span>Indemnités Dim./Fériés (100%) :</span><strong id="res-ferie">+ 0,00 €</strong></div>
+    <div class="summary-total"><span>Net à régler :</span><span id="res-net">0,00 €</span></div>
+  </div>
+
+  <button type="button" class="btn-primary" onclick="saveRecord()">Enregistrer dans l'année</button>
+</div>
+
+<div id="tab-historique" class="container hidden">
+  <div class="card">
+    <h2>Archives par année</h2>
+    <div class="grid-2" style="align-items:end;">
+      <div><label>Sélectionner l'année</label><select id="year-filter" onchange="renderHistory()"></select></div>
+      <div><button type="button" class="btn-primary" onclick="exportCSV()">Export Excel / CSV</button></div>
+    </div>
+    <div class="summary-box" style="margin-top:10px;">
+      <div class="summary-line"><span>Total Soins Année :</span><strong id="yr-soins">0,00 €</strong></div>
+      <div class="summary-line"><span>Total Rétrocessions perçues :</span><strong id="yr-retro">0,00 €</strong></div>
+      <div class="summary-line"><span>Total Déplacements (100%) :</span><strong id="yr-depl">0,00 €</strong></div>
+      <div class="summary-line"><span>Total Dim./Fériés (100%) :</span><strong id="yr-ferie">0,00 €</strong></div>
+      <div class="summary-total"><span>Total Versé Remplaçants :</span><span id="yr-net">0,00 €</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Détail des règlements</h2>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+  var rows = new Array(
+    { date: '21/01', soins: 462.40, depl: 77.03, ferie: 0 },
+    { date: '22/01', soins: 496.07, depl: 79.78, ferie: 0 },
+    { date: '23/01', soins: 505.32, depl: 82.53, ferie: 0 }
+  );
+
+  var today = new Date().toISOString().split('T').at(0);
+  document.getElementById('date-reglement').value = today;
+
+  function fmt(num) {
+    var val = Number(num) || 0;
+    return val.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  function switchTab(tab) {
+    document.getElementById('btn-tab-saisie').classList.toggle('active', tab === 'saisie');
+    document.getElementById('btn-tab-historique').classList.toggle('active', tab === 'historique');
+    document.getElementById('tab-saisie').classList.toggle('hidden', tab !== 'saisie');
+    document.getElementById('tab-historique').classList.toggle('hidden', tab !== 'historique');
+    if (tab === 'historique') populateYears();
+  }
+
+  function renderRows() {
+    var container = document.getElementById('rows-container');
+    container.innerHTML = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows.at(i);
+      var div = document.createElement('div');
+      div.className = 'row-grid';
+      div.innerHTML =
+        '<input type="text" value="' + (r.date || '') + '" placeholder="JJ/MM" onchange="updateRow(' + i + ', \'date\', this.value)" />' +
+        '<input type="number" step="0.01" value="' + (r.soins || '') + '" placeholder="0.00" oninput="updateRow(' + i + ', \'soins\', parseFloat(this.value)||0)" />' +
+        '<input type="number" step="0.01" value="' + (r.depl || '') + '" placeholder="0.00" oninput="updateRow(' + i + ', \'depl\', parseFloat(this.value)||0)" />' +
+        '<input type="number" step="0.01" value="' + (r.ferie || '') + '" placeholder="0.00" oninput="updateRow(' + i + ', \'ferie\', parseFloat(this.value)||0)" />' +
+        '<div class="del-btn" onclick="removeRow(' + i + ')">X</div>';
+      container.appendChild(div);
+    }
+    recalc();
+  }
+
+  function addRow() {
+    rows.push({ date: '', soins: 0, depl: 0, ferie: 0 });
+    renderRows();
+  }
+
+  function removeRow(idx) {
+    rows.splice(idx, 1);
+    renderRows();
+  }
+
+  function updateRow(idx, field, val) {
+    rows.at(idx)[field] = val;
+    recalc();
+  }
+
+  function parsePastedText() {
+    var text = document.getElementById('paste-area').value.trim();
+    if (!text) {
+      alert("La zone est vide. Collez d'abord vos lignes.");
+      return;
+    }
+    var lines = text.split(/\r?\n/);
+    var parsed = new Array();
+
+    for (var i = 0; i < lines.length; i++) {
+      var cleanLine = lines.at(i).trim();
