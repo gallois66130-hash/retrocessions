@@ -19,34 +19,32 @@
       --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; -webkit-tap-highlight-color: transparent; }
-    header { background: var(--primary); color: white; padding: 18px 16px 14px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header { background: var(--primary); color: white; padding: 18px 16px 14px; position: sticky; top: 0; z-index: 10; }
     header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
     .tabs { display: flex; background: white; border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 9; }
     .tab { flex: 1; text-align: center; padding: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
     .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
     .container { padding: 14px; max-width: 650px; margin: 0 auto; }
-    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); }
     .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input, textarea, select { width: 100%; padding: 10px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: #f8fafc; margin-bottom: 10px; }
-    textarea { font-family: monospace; font-size: 0.9rem; resize: vertical; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: #f8fafc; margin-bottom: 10px; }
+    textarea { font-family: monospace; font-size: 0.9rem; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
-    button:active { opacity: 0.8; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-secondary { background: var(--primary-light); color: var(--primary); }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
-    .row-grid { display: grid; grid-template-columns: 62px 1fr 1fr 1fr 28px; gap: 5px; align-items: center; margin-bottom: 8px; }
+    .row-grid { display: grid; grid-template-columns: 64px 1fr 1fr 1fr 28px; gap: 5px; align-items: center; margin-bottom: 8px; }
     .row-grid input { margin-bottom: 0; padding: 8px 6px; font-size: 0.88rem; text-align: right; }
     .row-grid input:first-child { text-align: left; }
-    .del-btn { background: #fee2e2; color: var(--danger); border-radius: 8px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+    .del-btn { background: #fee2e2; color: var(--danger); border-radius: 8px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; }
     .summary-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 14px; }
     .summary-line { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.95rem; }
     .summary-total { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #5eead4; font-size: 1.2rem; font-weight: 800; color: var(--primary); }
     .history-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
-    .history-item:last-child { border-bottom: none; }
     .badge { background: var(--primary-light); color: var(--primary); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
     .hidden { display: none; }
   </style>
@@ -54,7 +52,7 @@
 <body>
 
 <header>
-  <h1>🩺 Rétrocessions Remplaçants</h1>
+  <h1>Rétrocessions Remplaçants</h1>
 </header>
 
 <div class="tabs">
@@ -62,16 +60,15 @@
   <div id="btn-tab-historique" class="tab" onclick="switchTab('historique')">Archives & Comptable</div>
 </div>
 
-<!-- ONGLET SAISIE -->
 <div id="tab-saisie" class="container">
   <div class="card">
-    <h2>📋 Import rapide (Copier-Coller)</h2>
-    <textarea id="paste-area" rows="4" placeholder="Collez vos lignes ici, ex:&#10;21/01   462,40 + 77,03&#10;22/01   496,07 + 79,78 + 18,00"></textarea>
-    <button class="btn-secondary" onclick="parsePastedText()">⚡ Extraire les montants</button>
+    <h2>Import rapide (Copier-Coller)</h2>
+    <textarea id="paste-area" rows="4" placeholder="Collez vos lignes ici, ex:&#10;02/02 462,73 + 79,78&#10;08/02 429,95 + 77,03 + 18,00"></textarea>
+    <button type="button" class="btn-secondary" onclick="parsePastedText()">Extraire les montants</button>
   </div>
 
   <div class="card">
-    <h2>👤 Informations du règlement</h2>
+    <h2>Informations du règlement</h2>
     <div class="grid-3">
       <div>
         <label>Remplaçant(e)</label>
@@ -90,8 +87,8 @@
 
   <div class="card">
     <h2>
-      <span>📅 Détail des journées</span>
-      <button class="btn-secondary btn-sm" onclick="addRow()">+ Ligne</button>
+      <span>Détail des journées</span>
+      <button type="button" class="btn-secondary btn-sm" onclick="addRow()">+ Ligne</button>
     </h2>
     <div class="row-grid" style="font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:6px; text-align:right;">
       <span style="text-align:left;">Date</span>
@@ -112,20 +109,19 @@
     <div class="summary-total"><span>Net à régler :</span><span id="res-net">0,00 €</span></div>
   </div>
 
-  <button class="btn-primary" onclick="saveRecord()">💾 Enregistrer dans l'année</button>
+  <button type="button" class="btn-primary" onclick="saveRecord()">Enregistrer dans l'année</button>
 </div>
 
-<!-- ONGLET HISTORIQUE -->
 <div id="tab-historique" class="container hidden">
   <div class="card">
-    <h2>📂 Archives par année</h2>
+    <h2>Archives par année</h2>
     <div class="grid-2" style="align-items:end;">
       <div>
         <label>Sélectionner l'année</label>
         <select id="year-filter" onchange="renderHistory()"></select>
       </div>
       <div>
-        <button class="btn-primary" onclick="exportCSV()">📊 Export Excel / CSV</button>
+        <button type="button" class="btn-primary" onclick="exportCSV()">Export Excel / CSV</button>
       </div>
     </div>
     <div class="summary-box" style="margin-top:10px;">
@@ -138,23 +134,24 @@
   </div>
 
   <div class="card">
-    <h2>🧾 Détail des règlements</h2>
+    <h2>Détail des règlements</h2>
     <div id="history-list"></div>
   </div>
 </div>
 
 <script>
-  let rows = [
+  var rows = [
     { date: '21/01', soins: 462.40, depl: 77.03, ferie: 0 },
     { date: '22/01', soins: 496.07, depl: 79.78, ferie: 0 },
     { date: '23/01', soins: 505.32, depl: 82.53, ferie: 0 }
   ];
 
-  const today = new Date().toISOString().split('T')[0];
+  var today = new Date().toISOString().split('T')[0];
   document.getElementById('date-reglement').value = today;
 
   function fmt(num) {
-    return (num || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    var val = Number(num) || 0;
+    return val.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
 
   function switchTab(tab) {
@@ -166,20 +163,20 @@
   }
 
   function renderRows() {
-    const container = document.getElementById('rows-container');
+    var container = document.getElementById('rows-container');
     container.innerHTML = '';
-    rows.forEach((r, idx) => {
-      const div = document.createElement('div');
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var div = document.createElement('div');
       div.className = 'row-grid';
-      div.innerHTML = `
-        <input type="text" value="${r.date}" placeholder="JJ/MM" onchange="updateRow(${idx}, 'date', this.value)" />
-        <input type="number" step="0.01" value="${r.soins || ''}" placeholder="0.00" oninput="updateRow(${idx}, 'soins', parseFloat(this.value)||0)" />
-        <input type="number" step="0.01" value="${r.depl || ''}" placeholder="0.00" oninput="updateRow(${idx}, 'depl', parseFloat(this.value)||0)" />
-        <input type="number" step="0.01" value="${r.ferie || ''}" placeholder="0.00" oninput="updateRow(${idx}, 'ferie', parseFloat(this.value)||0)" />
-        <div class="del-btn" onclick="removeRow(${idx})">✕</div>
-      `;
+      div.innerHTML =
+        '<input type="text" value="' + (r.date || '') + '" placeholder="JJ/MM" onchange="updateRow(' + i + ', \'date\', this.value)" />' +
+        '<input type="number" step="0.01" value="' + (r.soins || '') + '" placeholder="0.00" oninput="updateRow(' + i + ', \'soins\', parseFloat(this.value)||0)" />' +
+        '<input type="number" step="0.01" value="' + (r.depl || '') + '" placeholder="0.00" oninput="updateRow(' + i + ', \'depl\', parseFloat(this.value)||0)" />' +
+        '<input type="number" step="0.01" value="' + (r.ferie || '') + '" placeholder="0.00" oninput="updateRow(' + i + ', \'ferie\', parseFloat(this.value)||0)" />' +
+        '<div class="del-btn" onclick="removeRow(' + i + ')">X</div>';
       container.appendChild(div);
-    });
+    }
     recalc();
   }
 
@@ -199,3 +196,7 @@
   }
 
   function parsePastedText() {
+    var text = document.getElementById('paste-area').value.trim();
+    if (!text) {
+      alert("La zone est vide. Collez d'abord vos lignes.");
+      return;
