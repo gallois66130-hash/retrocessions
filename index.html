@@ -179,3 +179,128 @@
 
     for (var i = 0; i < lines.length; i++) {
       var cleanLine = lines.at(i).trim();
+      if (!cleanLine) continue;
+      var dateMatch = cleanLine.match(/^(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/);
+      var dateStr = dateMatch ? dateMatch[1] : '';
+      var withoutDate = dateMatch ? cleanLine.substring(dateMatch[0].length) : cleanLine;
+      var numMatches = withoutDate.match(/\d+(?:[.,]\d+)?/g);
+      if (numMatches && numMatches.length > 0) {
+        var nums = [];
+        for (var j = 0; j < numMatches.length; j++) {
+          var n = parseFloat(numMatches[j].replace(',', '.'));
+          if (!isNaN(n)) nums.push(n);
+        }
+        if (nums.length > 0) {
+          parsed.push({ date: dateStr, soins: nums[0] || 0, depl: nums[1] || 0, ferie: nums[2] || 0 });
+        }
+      }
+    }
+    if (parsed.length > 0) {
+      rows = parsed;
+      renderRows();
+      document.getElementById('paste-area').value = '';
+    } else {
+      alert("Aucun montant détecté.");
+    }
+  }
+
+  function getTotals() {
+    var taux = parseFloat(document.getElementById('taux').value) || 0;
+    var totalSoins = 0, totalDepl = 0, totalFerie = 0;
+    for (var i = 0; i < rows.length; i++) {
+      totalSoins += Number(rows[i].soins) || 0;
+      totalDepl += Number(rows[i].depl) || 0;
+      totalFerie += Number(rows[i].ferie) || 0;
+    }
+    var retro = Math.round((totalSoins * (taux / 100)) * 100) / 100;
+    var resteSoins = Math.round((totalSoins - retro) * 100) / 100;
+    var net = Math.round((resteSoins + totalDepl + totalFerie) * 100) / 100;
+    return { taux: taux, totalSoins: totalSoins, totalDepl: totalDepl, totalFerie: totalFerie, retro: retro, resteSoins: resteSoins, net: net };
+  }
+
+  function recalc() {
+    var t = getTotals();
+    document.getElementById('res-taux').innerText = t.taux;
+    document.getElementById('res-soins').innerText = fmt(t.totalSoins);
+    document.getElementById('res-retro').innerText = '- ' + fmt(t.retro);
+    document.getElementById('res-reste').innerText = fmt(t.resteSoins);
+    document.getElementById('res-depl').innerText = '+ ' + fmt(t.totalDepl);
+    document.getElementById('res-ferie').innerText = '+ ' + fmt(t.totalFerie);
+    document.getElementById('res-net').innerText = fmt(t.net);
+  }
+
+  function getArchive() {
+    try { return JSON.parse(localStorage.getItem('retro_archive') || '[]'); } catch (e) { return []; }
+  }
+
+  function saveRecord() {
+    var remplacant = document.getElementById('remplacant').value.trim() || 'Remplaçant';
+    var dateRegl = document.getElementById('date-reglement').value || today;
+    var year = dateRegl.split('-')[0];
+    var t = getTotals();
+    if (t.totalSoins === 0 && t.totalDepl === 0 && t.totalFerie === 0) { alert("Saisissez au moins un montant."); return; }
+    var archive = getArchive();
+    archive.push({ id: Date.now(), year: year, dateRegl: dateRegl, remplacant: remplacant, details: rows.slice(), taux: t.taux, totalSoins: t.totalSoins, totalDepl: t.totalDepl, totalFerie: t.totalFerie, retro: t.retro, resteSoins: t.resteSoins, net: t.net });
+    localStorage.setItem('retro_archive', JSON.stringify(archive));
+    alert("Règlement de " + fmt(t.net) + " pour " + remplacant + " enregistré dans " + year + " !");
+  }
+
+  function populateYears() {
+    var archive = getArchive();
+    var currentYear = new Date().getFullYear().toString();
+    var yearMap = {}; yearMap[currentYear] = true;
+    for (var i = 0; i < archive.length; i++) { yearMap[archive[i].year] = true; }
+    var years = Object.keys(yearMap).sort().reverse();
+    document.getElementById('year-filter').innerHTML = years.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var selectedYear = document.getElementById('year-filter').value;
+    var filtered = getArchive().filter(function(a) { return a.year === selectedYear; }).sort(function(a, b) { return b.dateRegl.localeCompare(a.dateRegl); });
+    var yrSoins = 0, yrRetro = 0, yrDepl = 0, yrFerie = 0, yrNet = 0;
+    var list = document.getElementById('history-list');
+    if (filtered.length === 0) {
+      list.innerHTML = '<p style="color:var(--muted); text-align:center;">Aucun règlement enregistré.</p>';
+    } else {
+      list.innerHTML = filtered.map(function(item) {
+        yrSoins += item.totalSoins || 0; yrRetro += item.retro || 0; yrDepl += item.totalDepl || 0; yrFerie += item.totalFerie || 0; yrNet += item.net || 0;
+        var dateFr = item.dateRegl.split('-').reverse().join('/');
+        return '<div class="history-item"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong>' + item.remplacant + ' <span style="font-weight:400; color:var(--muted); font-size:0.85rem;">(Réglé le ' + dateFr + ')</span></strong><span class="badge">' + fmt(item.net) + '</span></div><div style="font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between;"><span>Soins: ' + fmt(item.totalSoins) + ' | Rétro (' + item.taux + '%): ' + fmt(item.retro) + ' | Dépl: ' + fmt(item.totalDepl) + ' | Dim/Fér: ' + fmt(item.totalFerie) + '</span><span style="color:var(--danger); cursor:pointer;" onclick="deleteRecord(' + item.id + ')">Supprimer</span></div></div>';
+      }).join('');
+    }
+    document.getElementById('yr-soins').innerText = fmt(yrSoins);
+    document.getElementById('yr-retro').innerText = fmt(yrRetro);
+    document.getElementById('yr-depl').innerText = fmt(yrDepl);
+    document.getElementById('yr-ferie').innerText = fmt(yrFerie);
+    document.getElementById('yr-net').innerText = fmt(yrNet);
+  }
+
+  function deleteRecord(id) {
+    if (!confirm("Supprimer ce règlement ?")) return;
+    localStorage.setItem('retro_archive', JSON.stringify(getArchive().filter(function(a) { return a.id !== id; })));
+    renderHistory();
+  }
+
+  function exportCSV() {
+    var selectedYear = document.getElementById('year-filter').value;
+    var archive = getArchive().filter(function(a) { return a.year === selectedYear; });
+    if (archive.length === 0) { alert("Aucune donnée à exporter."); return; }
+    var csv = "\uFEFFDate Reglement;Remplacant;Total Soins (EUR);Taux Retro (%);Montant Retrocession (EUR);Frais Deplacement (EUR);Indemnites Dim/Ferie (EUR);Net Verse (EUR);Detail Jours\n";
+    archive.forEach(function(a) {
+      var dateFr = a.dateRegl.split('-').reverse().join('/');
+      var detailsStr = a.details.map(function(d) { return d.date + ': ' + d.soins + '+' + d.depl + '+' + (d.ferie || 0); }).join(' | ');
+      csv += dateFr + ';"' + a.remplacant + '";' + (a.totalSoins || 0).toFixed(2).replace('.', ',') + ';' + a.taux + ';' + (a.retro || 0).toFixed(2).replace('.', ',') + ';' + (a.totalDepl || 0).toFixed(2).replace('.', ',') + ';' + (a.totalFerie || 0).toFixed(2).replace('.', ',') + ';' + (a.net || 0).toFixed(2).replace('.', ',') + ';"' + detailsStr + '"\n';
+    });
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Comptabilite_Retrocessions_" + selectedYear + ".csv";
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+  }
+
+  document.getElementById('remplacant').value = 'Céline';
+  renderRows();
+</script>
+</body>
+</html>
