@@ -100,6 +100,7 @@
   </div>
 
   <button type="button" class="btn-primary" onclick="saveRecord()">Enregistrer dans l'année</button>
+  <button type="button" class="btn-secondary" style="margin-top:8px;" onclick="copySummaryText()">📋 Copier le récapitulatif (SMS / WhatsApp)</button>
 </div>
 
 <div id="tab-historique" class="container hidden">
@@ -312,7 +313,49 @@
   }
 
   document.getElementById('remplacant').value = 'Céline';
-  renderRows();
+    function copySummaryText() {
+    var remplacant = document.getElementById('remplacant').value.trim() || 'Remplaçant';
+    var dateRegl = document.getElementById('date-reglement').value || today;
+    var dateFr = dateRegl.split('-').reverse().join('/');
+    var t = getTotals();
+
+    if (t.totalSoins === 0 && t.totalDepl === 0 && t.totalFerie === 0) {
+      alert("Saisissez d'abord au moins un montant.");
+      return;
+    }
+
+    var linesText = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (!r.date && !r.soins && !r.depl && !r.ferie) continue;
+      var line = (r.date ? r.date + ' : ' : '') + fmt(r.soins);
+      if (r.depl > 0) line += ' + ' + fmt(r.depl) + ' (dépl.)';
+      if (r.ferie > 0) line += ' + ' + fmt(r.ferie) + ' (dim/fér)';
+      linesText.push(line);
+    }
+
+    var msg = "Récapitulatif remplacement - " + remplacant + "\n\n" +
+      linesText.join("\n") + "\n\n" +
+      "Total soins : " + fmt(t.totalSoins) + "\n" +
+      "Rétrocession (" + t.taux + "%) : - " + fmt(t.retro) + "\n" +
+      "Reste soins : " + fmt(t.resteSoins) + "\n";
+
+    if (t.totalDepl > 0) msg += "Frais déplacement : + " + fmt(t.totalDepl) + "\n";
+    if (t.totalFerie > 0) msg += "Indemnités dim./fériés : + " + fmt(t.totalFerie) + "\n";
+
+    msg += "\nRéglé le " + dateFr + " : " + fmt(t.net);
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(function() {
+        alert("Récapitulatif copié ! Il ne reste plus qu'à le coller dans SMS ou WhatsApp.");
+      }).catch(function() {
+        prompt("Copiez ce texte :", msg);
+      });
+    } else {
+      prompt("Copiez ce texte :", msg);
+    }
+  }
+renderRows();
 </script>
 </body>
 </html>
