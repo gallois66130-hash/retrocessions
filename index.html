@@ -25,11 +25,11 @@
     .tabs { display: flex; background: white; border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 9; }
     .tab { flex: 1; text-align: center; padding: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
     .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .container { padding: 14px; max-width: 650px; margin: 0 auto; }
     .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
     .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; background: #f8fafc; margin-bottom: 10px; }
+    input, textarea, select { width: 100%; padding: 10px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: #f8fafc; margin-bottom: 10px; }
     textarea { font-family: monospace; font-size: 0.9rem; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -37,11 +37,11 @@
     button:active { opacity: 0.8; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-secondary { background: var(--primary-light); color: var(--primary); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
-    .row-item { display: grid; grid-template-columns: 75px 1fr 1fr 32px; gap: 6px; align-items: center; margin-bottom: 8px; }
-    .row-item input { margin-bottom: 0; padding: 8px; font-size: 0.9rem; }
-    .del-btn { background: #fee2e2; color: var(--danger); border-radius: 8px; height: 36px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .row-grid { display: grid; grid-template-columns: 62px 1fr 1fr 1fr 28px; gap: 5px; align-items: center; margin-bottom: 8px; }
+    .row-grid input { margin-bottom: 0; padding: 8px 6px; font-size: 0.88rem; text-align: right; }
+    .row-grid input:first-child { text-align: left; }
+    .del-btn { background: #fee2e2; color: var(--danger); border-radius: 8px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
     .summary-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 14px; }
     .summary-line { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.95rem; }
     .summary-total { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #5eead4; font-size: 1.2rem; font-weight: 800; color: var(--primary); }
@@ -58,16 +58,15 @@
 </header>
 
 <div class="tabs">
-  <div class="tab active" onclick="switchTab('saisie')">Nouveau calcul</div>
-  <div class="tab" onclick="switchTab('historique')">Archives & Comptable</div>
+  <div id="btn-tab-saisie" class="tab active" onclick="switchTab('saisie')">Nouveau calcul</div>
+  <div id="btn-tab-historique" class="tab" onclick="switchTab('historique')">Archives & Comptable</div>
 </div>
 
 <!-- ONGLET SAISIE -->
 <div id="tab-saisie" class="container">
-  
   <div class="card">
     <h2>📋 Import rapide (Copier-Coller)</h2>
-    <textarea id="paste-area" rows="4" placeholder="Collez vos lignes ici, ex:&#10;21/01   462,40 + 77,03&#10;22/01   496,07 + 79,78&#10;23/01   505,32 + 82,53"></textarea>
+    <textarea id="paste-area" rows="4" placeholder="Collez vos lignes ici, ex:&#10;21/01   462,40 + 77,03&#10;22/01   496,07 + 79,78 + 18,00"></textarea>
     <button class="btn-secondary" onclick="parsePastedText()">⚡ Extraire les montants</button>
   </div>
 
@@ -94,8 +93,12 @@
       <span>📅 Détail des journées</span>
       <button class="btn-secondary btn-sm" onclick="addRow()">+ Ligne</button>
     </h2>
-    <div style="display:grid; grid-template-columns: 75px 1fr 1fr 32px; gap:6px; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
-      <span>Date</span><span>Soins (€)</span><span>Dépl. (€)</span><span></span>
+    <div class="row-grid" style="font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:6px; text-align:right;">
+      <span style="text-align:left;">Date</span>
+      <span>Soins (€)</span>
+      <span>Dépl. (€)</span>
+      <span>Dim/Fér (€)</span>
+      <span></span>
     </div>
     <div id="rows-container"></div>
   </div>
@@ -105,6 +108,7 @@
     <div class="summary-line"><span>Rétrocession retenue (<span id="res-taux">10</span>%) :</span><strong id="res-retro" style="color:#dc2626;">- 0,00 €</strong></div>
     <div class="summary-line"><span>Reste Soins :</span><strong id="res-reste">0,00 €</strong></div>
     <div class="summary-line"><span>Frais Déplacement (100%) :</span><strong id="res-depl">+ 0,00 €</strong></div>
+    <div class="summary-line"><span>Indemnités Dim./Fériés (100%) :</span><strong id="res-ferie">+ 0,00 €</strong></div>
     <div class="summary-total"><span>Net à régler :</span><span id="res-net">0,00 €</span></div>
   </div>
 
@@ -127,7 +131,8 @@
     <div class="summary-box" style="margin-top:10px;">
       <div class="summary-line"><span>Total Soins Année :</span><strong id="yr-soins">0,00 €</strong></div>
       <div class="summary-line"><span>Total Rétrocessions perçues :</span><strong id="yr-retro">0,00 €</strong></div>
-      <div class="summary-line"><span>Total Déplacements remboursés :</span><strong id="yr-depl">0,00 €</strong></div>
+      <div class="summary-line"><span>Total Déplacements (100%) :</span><strong id="yr-depl">0,00 €</strong></div>
+      <div class="summary-line"><span>Total Dim./Fériés (100%) :</span><strong id="yr-ferie">0,00 €</strong></div>
       <div class="summary-total"><span>Total Versé Remplaçants :</span><span id="yr-net">0,00 €</span></div>
     </div>
   </div>
@@ -140,21 +145,21 @@
 
 <script>
   let rows = [
-    { date: '21/01', soins: 462.40, depl: 77.03 },
-    { date: '22/01', soins: 496.07, depl: 79.78 },
-    { date: '23/01', soins: 505.32, depl: 82.53 }
+    { date: '21/01', soins: 462.40, depl: 77.03, ferie: 0 },
+    { date: '22/01', soins: 496.07, depl: 79.78, ferie: 0 },
+    { date: '23/01', soins: 505.32, depl: 82.53, ferie: 0 }
   ];
 
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('date-reglement').value = today;
 
   function fmt(num) {
-    return num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    return (num || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
 
   function switchTab(tab) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    document.getElementById('btn-tab-saisie').classList.toggle('active', tab === 'saisie');
+    document.getElementById('btn-tab-historique').classList.toggle('active', tab === 'historique');
     document.getElementById('tab-saisie').classList.toggle('hidden', tab !== 'saisie');
     document.getElementById('tab-historique').classList.toggle('hidden', tab !== 'historique');
     if (tab === 'historique') populateYears();
@@ -165,11 +170,12 @@
     container.innerHTML = '';
     rows.forEach((r, idx) => {
       const div = document.createElement('div');
-      div.className = 'row-item';
+      div.className = 'row-grid';
       div.innerHTML = `
         <input type="text" value="${r.date}" placeholder="JJ/MM" onchange="updateRow(${idx}, 'date', this.value)" />
         <input type="number" step="0.01" value="${r.soins || ''}" placeholder="0.00" oninput="updateRow(${idx}, 'soins', parseFloat(this.value)||0)" />
         <input type="number" step="0.01" value="${r.depl || ''}" placeholder="0.00" oninput="updateRow(${idx}, 'depl', parseFloat(this.value)||0)" />
+        <input type="number" step="0.01" value="${r.ferie || ''}" placeholder="0.00" oninput="updateRow(${idx}, 'ferie', parseFloat(this.value)||0)" />
         <div class="del-btn" onclick="removeRow(${idx})">✕</div>
       `;
       container.appendChild(div);
@@ -178,7 +184,7 @@
   }
 
   function addRow() {
-    rows.push({ date: '', soins: 0, depl: 0 });
+    rows.push({ date: '', soins: 0, depl: 0, ferie: 0 });
     renderRows();
   }
 
@@ -193,14 +199,3 @@
   }
 
   function parsePastedText() {
-    const text = document.getElementById('paste-area').value;
-    const lines = text.split('\n');
-    const parsed = [];
-    // Regex qui capture: Date (ex 21/01), Montant 1 (soins), Montant 2 (déplacement)
-    const regex = /(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s+([\d\s]+[.,]\d{1,2})\s*\+\s*([\d\s]+[.,]\d{1,2})/;
-
-    lines.forEach(line => {
-      const match = line.match(regex);
-      if (match) {
-        const date = match[1].trim();
-        const soins = parseFloat(match[2].replace(/\s/g, '').replace(',', '.'));
